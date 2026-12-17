@@ -10,15 +10,19 @@ permissions:
 
 jobs:
   test:
-    uses: ./.github/workflows/_test.yml
+    uses: $/.github/workflows/_test.yml
 
   publish-central:
     needs: test
     permissions:
       contents: read
       packages: write
-    uses: ./.github/workflows/_deploy.yml
-    secrets: inherit
+    uses: $/.github/workflows/_deploy.yml
+    secrets:
+      GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+      GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+      SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
+      SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
     with:
       version: ${{ github.ref_name }}
       sign: true
@@ -29,8 +33,7 @@ jobs:
     permissions:
       contents: read
       packages: write
-    uses: ./.github/workflows/_deploy.yml
-    secrets: inherit
+    uses: $/.github/workflows/_deploy.yml
     with:
       version: ${{ github.ref_name }}
       maven-args: deploy -DskipTests -DaltDeploymentRepository=github::https://maven.pkg.github.com/${{ github.repository }}
@@ -41,11 +44,11 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Set up Java
-        uses: ./.github/actions/setup-java
+        uses: $/.github/actions/setup-java
       - name: Build release jars
         env:
           VERSION: ${{ github.ref_name }}
@@ -53,8 +56,12 @@ jobs:
           mvn --batch-mode versions:set -DnewVersion="${VERSION#v}" -DgenerateBackupPoms=false
           mvn --batch-mode package -DskipTests
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
-        with:
-          files: target/pbrawclient-*.jar
-          generate_release_notes: true
-          prerelease: ${{ contains(github.ref_name, '-rc') || contains(github.ref_name, '-beta') || contains(github.ref_name, '-alpha') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRERELEASE: ${{ contains(github.ref_name, '-rc') || contains(github.ref_name, '-beta') || contains(github.ref_name, '-alpha') }}
+        run: |
+          args=(--generate-notes)
+          if [[ "$PRERELEASE" == "true" ]]; then
+            args+=(--prerelease)
+          fi
+          gh release create "$GITHUB_REF_NAME" target/pbrawclient-*.jar "${args[@]}"

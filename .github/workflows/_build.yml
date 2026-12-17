@@ -19,16 +19,16 @@ jobs:
   build:
     runs-on: ${{ inputs.os }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Set up Java
-        uses: ./.github/actions/setup-java
+        uses: $/.github/actions/setup-java
       - name: Build
         run: mvn --batch-mode package -DskipTests
       - name: Archive build artifacts
         if: ${{ inputs.upload-artifacts }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v4
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: pbrawclient-jars
           path: ${{ github.workspace }}/target/pbrawclient-*.jar

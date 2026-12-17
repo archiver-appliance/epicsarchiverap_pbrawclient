@@ -13,11 +13,11 @@ concurrency:
 
 jobs:
   build:
-    uses: ./.github/workflows/_build.yml
+    uses: $/.github/workflows/_build.yml
   test:
-    uses: ./.github/workflows/_test.yml
+    uses: $/.github/workflows/_test.yml
   zizmor:
-    uses: ./.github/workflows/_zizmor.yml
+    uses: $/.github/workflows/_zizmor.yml
     permissions:
       contents: read
       security-events: write

@@ -2,6 +2,15 @@ name: Deploy
 
 on:
   workflow_call:
+    secrets:
+      GPG_PRIVATE_KEY:
+        required: false
+      GPG_PASSPHRASE:
+        required: false
+      SONATYPE_USERNAME:
+        required: false
+      SONATYPE_PASSWORD:
+        required: false
     inputs:
       maven-args:
         description: Arguments passed to `mvn` for the deploy (e.g. "deploy -P releases").
@@ -24,11 +33,11 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Set up Java
-        uses: ./.github/actions/setup-java
+        uses: $/.github/actions/setup-java
       - name: Set version from tag
         if: ${{ inputs.version != '' }}
         env:

@@ -10,13 +10,15 @@ permissions:
 
 jobs:
   test:
-    uses: ./.github/workflows/_test.yml
+    uses: $/.github/workflows/_test.yml
   deploy-snapshot:
     needs: test
     permissions:
       contents: read
       packages: write
-    uses: ./.github/workflows/_deploy.yml
-    secrets: inherit
+    uses: $/.github/workflows/_deploy.yml
+    secrets:
+      SONATYPE_USERNAME: ${{ secrets.SONATYPE_USERNAME }}
+      SONATYPE_PASSWORD: ${{ secrets.SONATYPE_PASSWORD }}
     with:
       maven-args: deploy -DskipTests

@@ -7,3 +7,19 @@ updates:
     directory: /
     schedule:
       interval: weekly
+
+  # Dependabot follows the module declarations from the root POM.
+  - package-ecosystem: maven
+    directory: "/"
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
+    groups:
+      maven-minor-and-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
